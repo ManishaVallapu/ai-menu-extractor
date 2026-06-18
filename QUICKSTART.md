@@ -2,10 +2,9 @@
 
 ## ⚡ Fastest Way to Get Started (5 minutes)
 
-### Step 1: Prepare your OpenAI API Key
-- Go to https://console.anthropic.com/apikeys
-- Create a new API key and copy it
-- Keep it ready for Step 4
+### Step 1: Prepare your Gemini API Key
+- Obtain a Gemini API key from Google Cloud or the provider you use for Gemini access
+- Copy the key and keep it ready for Step 3
 
 ### Step 2: Install Dependencies
 
@@ -28,14 +27,9 @@ cd frontend && npm install && cd ..
 
 ### Step 3: Add Your API Key
 
-Open `backend/.env` and replace:
+Open `backend/.env` and add:
 ```
-OPENAI_API_KEY=your_api_key_here
-```
-
-With your actual Claude API key:
-```
-OPENAI_API_KEY=sk-ant-v1-abc123...
+GEMINI_API_KEY=your_gemini_api_key_here
 ```
 
 ### Step 4: Start Both Servers
@@ -66,15 +60,11 @@ Wait for: App opens at `http://localhost:3000`
 
 ## 🎯 No API Key? Test with Sample Data
 
-If you skip adding an API key, the app still works! It returns demo Italian restaurant data so you can test the UI and export features.
+If you skip adding a Gemini API key, the app still works — demo/sample data will be returned so you can test the UI and export features.
 
-Just leave the .env as:
-```
-OPENAI_API_KEY=your_api_key_here
-PORT=5000
-```
+Just leave the `.env` without `GEMINI_API_KEY` or set it to `your_gemini_api_key_here`.
 
-The backend will show: `⚠️ Warning: OPENAI_API_KEY not configured. Using sample data for demo.`
+The backend will log a warning indicating demo mode is active.
 
 ---
 
@@ -155,7 +145,7 @@ ai-menu-extractor/
 
 ## 🔗 Links
 
-- Claude API: https://console.anthropic.com/apikeys
+-- Gemini / Google Cloud: https://cloud.google.com/
 - Node.js: https://nodejs.org/
 - React: https://react.dev/
 - Vite: https://vitejs.dev/

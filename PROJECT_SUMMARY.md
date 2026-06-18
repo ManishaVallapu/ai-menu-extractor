@@ -21,8 +21,8 @@ AI Menu Extractor/
 ├── setup.sh                     ← Mac/Linux auto-setup
 │
 ├── 📂 backend/                  ← Node.js + Express Server
-│   ├── server.js                ← Main API with Claude integration
-│   ├── package.json             ← Dependencies (Express, multer, openai, etc)
+│   ├── server.js                ← Main API with Google Gemini integration
+│   ├── package.json             ← Dependencies (Express, multer, @google/generative-ai, etc)
 │   ├── .env                     ← Your API key goes here ⭐
 │   ├── .gitignore               ← Ignore files
 │   └── uploads/                 ← Temp image storage (auto-created)
@@ -98,10 +98,10 @@ AI Menu Extractor/
   - Automatic cleanup
 
 ✅ **AI Integration**
-  - Claude Vision API integration
+  - Google Gemini Vision integration (`gemini-2.5-flash`)
   - Base64 image encoding
   - JSON extraction prompt
-  - Safe JSON parsing
+  - Safe JSON parsing and numeric `price` normalization
 
 ✅ **Fallback Data**
   - Sample Italian menu included
@@ -159,12 +159,12 @@ npm run dev
 
 ## 🔑 Configuration
 
-### 1. Get Claude API Key
-https://console.anthropic.com/apikeys
+### 1. Get Gemini API Key
+Refer to Google Cloud or your Gemini provider for credentials.
 
 ### 2. Add to backend/.env
 ```
-OPENAI_API_KEY=sk-ant-v1-your-key-here
+GEMINI_API_KEY=your_gemini_api_key_here
 PORT=5000
 ```
 
@@ -185,7 +185,7 @@ npm run dev
 | **Backend** | Node.js | 14+ | Runtime |
 | | Express.js | 4.18.2 | Web Framework |
 | | Multer | 1.4.5 | File Upload |
-| | OpenAI SDK | 4.28.0 | Claude API |
+| | @google/generative-ai | (see package.json) | Gemini API client |
 | | dotenv | 16.3.1 | Environment Config |
 | | CORS | 2.8.5 | Cross-Origin Support |
 | **Dev Tools** | Nodemon | 3.0.1 | Auto-reload Backend |

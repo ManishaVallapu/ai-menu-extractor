@@ -6,7 +6,7 @@
 |---------|-----------|
 | Port already in use | Change PORT in `.env` |
 | Cannot find module | Run `npm install` in that folder |
-| API key invalid | Get new key from Anthropic console |
+| API key invalid | Get new Gemini key and update `backend/.env` |
 | Backend not running | Terminal 1: `cd backend && npm run dev` |
 | Frontend won't load | Terminal 2: `cd frontend && npm run dev` |
 | No extraction response | Check backend console for errors |
@@ -81,22 +81,18 @@ or
 401 Unauthorized
 ```
 
-**Cause:** Wrong or expired API key
+**Cause:** Wrong or expired Gemini API key
 
 **Steps:**
-1. Go to: https://console.anthropic.com/apikeys
-2. Generate a new API key
-3. Copy the key
-4. Open `backend/.env`
-5. Replace the old key with new one
-6. Restart backend:
+1. Obtain or rotate your Gemini API key from Google Cloud (or your Gemini provider)
+2. Open `backend/.env`
+3. Set `GEMINI_API_KEY=your_gemini_api_key_here`
+4. Restart backend:
    ```bash
    npm run dev
    ```
 
 **Verify Key Format:**
-- Should start with: `sk-ant-v1-`
-- Should be 100+ characters
 - No spaces or extra characters
 - Not in quotes
 

@@ -5,7 +5,7 @@
 - [ ] Node.js v14+ installed (`node --version`)
 - [ ] npm v6+ installed (`npm --version`)
 - [ ] Internet connection (for API calls)
-- [ ] Claude API key from https://console.anthropic.com/apikeys
+- [ ] Gemini API key (set as `GEMINI_API_KEY` in backend/.env)
 - [ ] Text editor (VS Code recommended)
 - [ ] Terminal/Command Prompt access
 - [ ] At least 500MB disk space
@@ -35,8 +35,7 @@
 
 ### Configuration
 - [ ] Open `backend/.env`
-- [ ] Find: `OPENAI_API_KEY=your_api_key_here`
-- [ ] Replace with actual Claude API key
+- [ ] Add: `GEMINI_API_KEY=your_gemini_api_key_here`
 - [ ] Save the file
 - [ ] Verify: No spaces around `=` sign
 - [ ] Verify: No quotes around API key
@@ -61,10 +60,7 @@
 Server running on http://localhost:5000
 ```
 
-If API key not configured, you'll see:
-```
-⚠️  Warning: OPENAI_API_KEY not configured. Using sample data for demo.
-```
+If API key not configured, you'll see a warning about `GEMINI_API_KEY` and demo/sample data will be used.
 
 ---
 

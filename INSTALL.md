@@ -5,7 +5,7 @@
 - **Node.js:** v14.0.0 or higher
 - **npm:** v6.0.0 or higher (comes with Node.js)
 - **Browser:** Modern browser (Chrome, Firefox, Safari, Edge)
-- **OpenAI API Key:** Get from https://console.anthropic.com/apikeys
+-- **Google Gemini API Key:** Obtain credentials from your Google Cloud or Gemini provider and set `GEMINI_API_KEY` in `backend/.env`
 
 ## Step-by-Step Installation
 
@@ -62,25 +62,20 @@ You're back in the main project directory.
 
 ### 5. Configure OpenAI API Key
 
-#### 5a. Get Your Claude API Key
+#### 5a. Get your Gemini API key
 
-1. Go to: https://console.anthropic.com/apikeys
-2. Sign in to your Anthropic account (create if needed)
-3. Click "Create Key"
-4. Copy the key immediately (you won't see it again)
+1. Obtain a Gemini API key from Google Cloud or the provider you use for Gemini access.
+2. Copy the key to use in the next step.
 
 #### 5b. Add to Backend
 
 1. Open file: `backend/.env`
-2. Find this line:
+2. Create or update the file with:
    ```
-   OPENAI_API_KEY=your_api_key_here
+   GEMINI_API_KEY=your_gemini_api_key_here
+   PORT=5000
    ```
-3. Replace with your actual key:
-   ```
-   OPENAI_API_KEY=sk-ant-v1-1234567890...
-   ```
-4. Save the file (Ctrl+S)
+3. Save the file (Ctrl+S)
 
 **Important:** Don't share this key! Keep it secret.
 
@@ -98,7 +93,7 @@ You should see:
 Server running on http://localhost:5000
 ```
 
-If you see a warning about OPENAI_API_KEY not configured, that's OK for testing with sample data.
+If you see a warning about `GEMINI_API_KEY` not configured, that's OK for testing with sample/demo data.
 
 **Leave this terminal running!**
 
