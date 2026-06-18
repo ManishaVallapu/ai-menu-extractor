@@ -1,32 +1,46 @@
 import { useState } from 'react';
 import './App.css';
+import * as XLSX from 'xlsx';
 
 function App() {
-  const [selectedImage, setSelectedImage] = useState(null);
-  const [imagePreview, setImagePreview] = useState(null);
+  const [selectedImages, setSelectedImages] = useState([]);
+  const [imagePreviews, setImagePreviews] = useState([]);
   const [menuData, setMenuData] = useState([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
 
   const handleImageSelect = (e) => {
-    const file = e.target.files[0];
-    if (file) {
-      setSelectedImage(file);
-      
-      // Create preview
-      const reader = new FileReader();
-      reader.onload = (event) => {
-        setImagePreview(event.target.result);
-      };
-      reader.readAsDataURL(file);
-      
-      setError('');
-    }
+    const files = Array.from(e.target.files || []);
+    if (!files.length) return;
+
+    // limit to 20
+    const allFiles = [...selectedImages, ...files].slice(0, 20);
+    setSelectedImages(allFiles);
+
+    // generate previews
+    const readers = files.map(file => {
+      return new Promise((resolve) => {
+        const reader = new FileReader();
+        reader.onload = (ev) => resolve(ev.target.result);
+        reader.readAsDataURL(file);
+      });
+    });
+
+    Promise.all(readers).then(results => {
+      setImagePreviews(prev => [...prev, ...results].slice(0,20));
+    });
+
+    setError('');
+  };
+
+  const removeImageAt = (index) => {
+    setSelectedImages(prev => prev.filter((_, i) => i !== index));
+    setImagePreviews(prev => prev.filter((_, i) => i !== index));
   };
 
   const handleExtractMenu = async () => {
-    if (!selectedImage) {
-      setError('Please select an image first');
+    if (selectedImages.length === 0) {
+      setError('Please select at least one image first');
       return;
     }
 
@@ -35,7 +49,9 @@ function App() {
 
     try {
       const formData = new FormData();
-      formData.append('image', selectedImage);
+      selectedImages.forEach((file) => {
+        formData.append('images', file);
+      });
 
       const response = await fetch('http://localhost:5000/api/extract-menu', {
         method: 'POST',
@@ -48,7 +64,7 @@ function App() {
 
       const result = await response.json();
       setMenuData(result.data || []);
-      
+
       if (result.message) {
         setError(result.message); // Show demo message as info
       }
@@ -120,6 +136,34 @@ function App() {
     window.URL.revokeObjectURL(url);
   };
 
+  const handleExportExcel = () => {
+    if (menuData.length === 0) {
+      setError('No menu data to export');
+      return;
+    }
+
+    // Map data to worksheet rows
+    const rows = menuData.map(item => ({
+      Category: item.category || '',
+      'Item Name': item.item_name || '',
+      Description: item.description || '',
+      Price: item.price != null ? Number(item.price) : ''
+    }));
+
+    const ws = XLSX.utils.json_to_sheet(rows);
+    const wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, ws, 'Menu Data');
+    const wbout = XLSX.write(wb, { bookType: 'xlsx', type: 'array' });
+
+    const blob = new Blob([wbout], { type: 'application/octet-stream' });
+    const url = window.URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'menu.xlsx';
+    a.click();
+    window.URL.revokeObjectURL(url);
+  };
+
   return (
     <div className="container">
       <header className="header">
@@ -136,11 +180,12 @@ function App() {
                 id="image-input"
                 type="file"
                 accept="image/*"
+                multiple
                 onChange={handleImageSelect}
                 className="file-input"
               />
               <span className="upload-text">
-                {selectedImage ? '✓ Image Selected' : '+ Select Image'}
+                {selectedImages.length > 0 ? `✓ ${selectedImages.length} image(s) selected` : '+ Select Image(s)'}
               </span>
             </label>
           </div>
@@ -148,17 +193,24 @@ function App() {
           <button 
             className="btn btn-primary"
             onClick={handleExtractMenu}
-            disabled={!selectedImage || loading}
+            disabled={!selectedImages.length === 0 || loading}
           >
             {loading ? 'Extracting...' : 'Extract Menu'}
           </button>
         </div>
 
         {/* Image Preview */}
-        {imagePreview && (
+        {imagePreviews.length > 0 && (
           <div className="preview-section">
-            <h2>Image Preview</h2>
-            <img src={imagePreview} alt="Selected menu" className="preview-image" />
+            <h2>Image Preview ({imagePreviews.length})</h2>
+            <div className="preview-gallery">
+              {imagePreviews.map((src, idx) => (
+                <div className="thumbnail" key={idx}>
+                  <img src={src} alt={`Preview ${idx + 1}`} className="preview-thumb" />
+                  <button className="btn btn-delete thumb-remove" onClick={() => removeImageAt(idx)}>Remove</button>
+                </div>
+              ))}
+            </div>
           </div>
         )}
 
@@ -183,6 +235,9 @@ function App() {
                 </button>
                 <button className="btn btn-success" onClick={handleExportJSON}>
                   Export JSON
+                </button>
+                <button className="btn btn-success" onClick={handleExportExcel}>
+                  Export Excel
                 </button>
               </div>
             </div>

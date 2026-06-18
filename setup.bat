@@ -48,10 +48,10 @@ echo ====================================
 echo Setup Complete!
 echo ====================================
 echo.
-echo IMPORTANT: Before running, add your OpenAI API key:
+echo IMPORTANT: Before running, add your Gemini API key:
 echo 1. Open: backend\.env
-echo 2. Replace "your_api_key_here" with your actual Claude API key
-echo 3. Get your key from: https://console.anthropic.com/apikeys
+echo 2. Replace "your_gemini_api_key_here" with your actual Gemini API key
+echo 3. Obtain your key from Google Cloud or your Gemini provider
 echo.
 echo To start the project:
 echo Terminal 1: cd backend && npm run dev

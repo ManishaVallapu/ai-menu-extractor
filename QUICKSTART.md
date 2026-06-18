@@ -97,9 +97,9 @@ Backend isn't running! Check Terminal 1:
 - Is there an error message?
 
 ### "Invalid API Key"
-Check your OpenAI API key:
-- Go to https://console.anthropic.com/apikeys
-- Generate a new key and update `backend/.env`
+Check your Gemini API key:
+- Obtain or rotate your Gemini API key from your provider (Google Cloud)
+- Update `backend/.env` with `GEMINI_API_KEY=...`
 - Restart backend (Ctrl+C, npm run dev)
 
 ---

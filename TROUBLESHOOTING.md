@@ -123,7 +123,7 @@ npm run dev
 
 ---
 
-### Issue 5: Timeout waiting for Claude API
+### Issue 5: Timeout waiting for Gemini API
 
 **Error Message:**
 ```
@@ -134,7 +134,7 @@ Connection timeout after 30s
 
 **Cause:** 
 - Slow internet connection
-- Claude API overloaded
+ - Gemini API overloaded or quota issues
 - Large image size
 
 **Solutions:**
@@ -326,7 +326,7 @@ Uncaught TypeError: Cannot read property 'map' of undefined
 **Problem:** Extraction completes but no data appears in table
 
 **Cause:** 
-- Claude returned empty array
+ - Gemini returned empty array
 - JSON parsing failed
 - Backend error
 
@@ -341,9 +341,10 @@ Uncaught TypeError: Cannot read property 'map' of undefined
 
 ### Issue 3: Price format incorrect
 
-**Problem:** Prices missing $ symbol or wrongly formatted
 
-**Cause:** Claude API extracted differently than expected
+**Problem:** Prices missing or formatted inconsistently
+
+**Cause:** Gemini extraction may vary
 
 **Solutions:**
 1. Edit prices in table manually
@@ -474,7 +475,7 @@ Check: http://localhost:5000/api/health
 
 ### Issue 1: Extraction takes too long
 
-**Normal time:** 10-30 seconds (Claude API processing)
+**Normal time:** 10-30 seconds (Gemini API processing)
 
 **If longer than 1 minute:**
 1. Check internet connection
@@ -510,11 +511,12 @@ Check: http://localhost:5000/api/health
 
 ## Network Issues
 
-### Issue 1: Backend can't connect to Claude API
+
+### Issue 1: Backend can't connect to Gemini API
 
 **Error in terminal:**
 ```
-Error: getaddrinfo ENOTFOUND api.anthropic.com
+Error: getaddrinfo ENOTFOUND <gemini-host>
 ```
 
 **Cause:** No internet or network blocked
@@ -527,13 +529,14 @@ Error: getaddrinfo ENOTFOUND api.anthropic.com
 
 ---
 
+
 ### Issue 2: Slow API responses
 
 **Problem:** Extraction takes 60+ seconds
 
 **Cause:** 
 - Slow internet
-- Claude API overloaded
+- Gemini API overloaded or quota issues
 - Large image
 
 **Solution:**
@@ -560,7 +563,6 @@ Error: getaddrinfo ENOTFOUND api.anthropic.com
 
 ---
 
-### Issue 2: .env file not found
 
 **Error:**
 ```
@@ -571,7 +573,7 @@ Error: Cannot find module '.env'
 1. Check .env exists in backend folder
 2. Create if missing:
    ```bash
-   echo OPENAI_API_KEY=your_key_here > .env
+   echo GEMINI_API_KEY=your_gemini_key_here > .env
    echo PORT=5000 >> .env
    ```
 3. Restart backend
@@ -634,14 +636,13 @@ sudo chown -R $(whoami) ~/.npm
 
 ---
 
-## Security Issues
 
 ### Issue 1: API key leaked in git
 
 **Prevent:** Already protected by .gitignore
 
 **If already happened:**
-1. Regenerate API key: https://console.anthropic.com/apikeys
+1. Regenerate API key via your Gemini provider (Google Cloud or provider docs)
 2. Delete old key
 3. Force push to git: `git push -f`
 4. Never commit .env file
@@ -737,7 +738,7 @@ cd frontend && npm install && cd ..
 1. **npm install not run** → Run `npm install` in both folders
 2. **Wrong port** → Change PORT in .env or vite.config.js
 3. **Backend not running** → Terminal 1 shows "Server running"
-4. **API key wrong** → Get new key from Anthropic console
+4. **API key wrong** → Get new Gemini API key from your provider
 5. **Node.js not installed** → Install from https://nodejs.org/
 
 ---

@@ -10,10 +10,11 @@ Key points:
 - Output: array of items with `category`, `item_name`, `description`, and numeric `price` (number, not a string).
 
 Features
-- Upload and preview a menu image
-- AI extraction via Google Gemini Vision
+- Multiple image upload (1–20 pages) with gallery preview
+- AI extraction via Google Gemini Vision (merges pages)
+- Automatic duplicate removal (by `item_name`, case-insensitive)
 - Editable data table (inline edits, add/delete rows)
-- CSV and JSON export
+- CSV, JSON and Excel (.xlsx) export
 - Safe backend proxy for the API key
 
 Quick example response
@@ -73,7 +74,7 @@ Notes
 
 API
 - Health: `GET /api/health`
-- Extract: `POST /api/extract-menu` (multipart/form-data, field `image`)
+- Extract: `POST /api/extract-menu` (multipart/form-data, field `images` — send multiple files)
 
 If you need more details, read the other documentation files in the repository.
 

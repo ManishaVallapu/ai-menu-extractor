@@ -141,7 +141,7 @@ VITE v5.0.8  ready in 234 ms
 - [ ] (Only if API key configured)
 - [ ] Upload real restaurant menu image
 - [ ] Click "Extract Menu"
-- [ ] Wait for Claude AI processing
+- [ ] Wait for Gemini API processing
 - [ ] Table shows extracted items
 - [ ] Data looks reasonable
 - [ ] ✓ Real AI extraction works
@@ -199,8 +199,8 @@ VITE v5.0.8  ready in 234 ms
 - [ ] Button re-enables
 - [ ] ✓ Error handling works
 
-### No API Key (Demo)
-- [ ] Ensure `OPENAI_API_KEY=your_api_key_here` in .env
+- ### No API Key (Demo)
+- [ ] Ensure `GEMINI_API_KEY=your_gemini_api_key_here` in backend/.env
 - [ ] Upload image
 - [ ] Click "Extract Menu"
 - [ ] Sample data loads
@@ -220,7 +220,7 @@ VITE v5.0.8  ready in 234 ms
 
 ### Backend Speed
 - [ ] Image upload < 5 seconds (depends on size)
-- [ ] Claude processing 10-30 seconds (normal)
+- [ ] Gemini processing 10-30 seconds (normal)
 - [ ] Response received correctly
 - [ ] ✓ Backend responsive
 

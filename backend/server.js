@@ -73,111 +73,108 @@ app.get('/api/health', (req, res) => {
 });
 
 // Extract menu endpoint
-app.post('/api/extract-menu', upload.single('image'), async (req, res) => {
+app.post('/api/extract-menu', upload.array('images', 20), async (req, res) => {
   try {
-    // Check if file was uploaded
-    if (!req.file) {
-      return res.status(400).json({ error: 'No image file provided' });
+    // Validate files
+    const files = req.files || [];
+    if (!files || files.length === 0) {
+      return res.status(400).json({ error: 'No image files provided' });
     }
 
-    // Read the uploaded file
-    const imagePath = req.file.path;
-    const imageBuffer = fs.readFileSync(imagePath);
-    const base64Image = imageBuffer.toString('base64');
+    if (files.length > 20) {
+      // Clean up files
+      files.forEach(f => { if (fs.existsSync(f.path)) fs.unlinkSync(f.path); });
+      return res.status(400).json({ error: 'Too many files. Maximum 20 images allowed.' });
+    }
 
-    // Check if API key is available
-    if (!process.env.GEMINI_API_KEY || process.env.GEMINI_API_KEY === 'your_gemini_api_key_here') {
-      // Return sample data if no API key
-      fs.unlinkSync(imagePath); // Clean up
+    // Check API key availability
+    const missingKey = !process.env.GEMINI_API_KEY || process.env.GEMINI_API_KEY === 'your_gemini_api_key_here';
+    if (missingKey) {
+      // Clean up files
+      files.forEach(f => { if (fs.existsSync(f.path)) fs.unlinkSync(f.path); });
       return res.json({
         data: sampleMenuData,
         message: 'Demo mode: Sample menu data returned (no Gemini API key configured)'
       });
     }
 
-    // Send to Google Gemini Vision API
     const model = genAI.getGenerativeModel({ model: "gemini-2.5-flash" });
-    
-    const response = await model.generateContent([
-      {
-        inlineData: {
-          mimeType: "image/jpeg",
-          data: base64Image
-        }
-      },
-      `Extract all menu items from this restaurant menu image. Return ONLY a valid JSON array with no other text.
 
-Each item must have:
-- category
-- item_name
-- description
-- price
+    let combinedItems = [];
 
-Rules:
-- Extract every visible menu item.
-- Keep exact item names.
-- Price must be a number, not a string.
-- Do not include ₹, $, commas, or any currency symbols.
-- If description is missing, return an empty string.
-- Return valid JSON only.
-
-Example:
-[
-  {
-    "category": "Soup",
-    "item_name": "Veg Manchow Soup",
-    "description": "",
-    "price": 210
-  }
-]`
-    ]);
-
-    // Extract JSON from response
-    let extractedText = response.response.text();
-    
-    // Try to parse JSON - look for JSON array in the response
-    let menuData = [];
-    const jsonMatch = extractedText.match(/\[[\s\S]*\]/);
-    
-    if (jsonMatch) {
+    // Process each image sequentially
+    for (const file of files) {
       try {
-        menuData = JSON.parse(jsonMatch[0]);
-        
-        // Validate and clean the data
-        if (Array.isArray(menuData)) {
-          menuData = menuData.map(item => {
-            // Clean price: remove currency symbols, keep only numbers and dots
-            let price = String(item.price || '').trim();
-            price = price.replace(/[^\d.]/g, ''); // Remove all non-digit, non-dot characters
-            
-            return {
-              category: String(item.category || '').trim(),
-              item_name: String(item.item_name || item.name || '').trim(),
-              description: String(item.description || '').trim(),
-              price: Number(price) || 0
-            };
-          });
-        } else {
-          menuData = sampleMenuData;
+        const imageBuffer = fs.readFileSync(file.path);
+        const base64Image = imageBuffer.toString('base64');
+
+        const response = await model.generateContent([
+          {
+            inlineData: {
+              mimeType: 'image/jpeg',
+              data: base64Image
+            }
+          },
+          `Extract all menu items from this restaurant menu image. Return ONLY a valid JSON array with no other text.\n\nEach item must have: category, item_name, description, price. Price must be a number (no currency symbols). If description is missing, return an empty string.`
+        ]);
+
+        const extractedText = response.response.text();
+        const jsonMatch = extractedText.match(/\[[\s\S]*\]/);
+
+        if (jsonMatch) {
+          try {
+            const menuData = JSON.parse(jsonMatch[0]);
+            if (Array.isArray(menuData)) {
+              const cleaned = menuData.map(item => {
+                let price = String(item.price || '').trim();
+                price = price.replace(/[^\d.]/g, '');
+
+                return {
+                  category: String(item.category || '').trim(),
+                  item_name: String(item.item_name || item.name || '').trim(),
+                  description: String(item.description || '').trim(),
+                  price: Number(price) || 0
+                };
+              });
+
+              combinedItems = combinedItems.concat(cleaned);
+            }
+          } catch (parseError) {
+            // skip this file's result on parse error
+            console.error('Parse error for file', file.originalname, parseError);
+          }
         }
-      } catch (parseError) {
-        menuData = sampleMenuData;
+      } catch (innerErr) {
+        console.error('Error processing file', file.originalname, innerErr);
+      } finally {
+        // Clean up each file
+        if (fs.existsSync(file.path)) {
+          fs.unlinkSync(file.path);
+        }
       }
-    } else {
-      menuData = sampleMenuData;
     }
 
-    // Clean up uploaded file
-    fs.unlinkSync(imagePath);
+    // Remove duplicates based on item_name (case-insensitive), keep first occurrence
+    const seen = new Set();
+    const deduped = [];
+    for (const item of combinedItems) {
+      const key = (item.item_name || '').toLowerCase();
+      if (!seen.has(key)) {
+        seen.add(key);
+        deduped.push(item);
+      }
+    }
 
-    res.json({ data: menuData });
+    // If nothing extracted, return sample data
+    const finalData = deduped.length > 0 ? deduped : sampleMenuData;
+
+    return res.json({ data: finalData });
   } catch (error) {
     console.error('Error extracting menu:', error);
 
-    // Clean up file if it exists
-    if (req.file && fs.existsSync(req.file.path)) {
-      fs.unlinkSync(req.file.path);
-    }
+    // Clean up any uploaded files
+    const files = req.files || [];
+    files.forEach(f => { if (fs.existsSync(f.path)) fs.unlinkSync(f.path); });
 
     return res.json({
       data: sampleMenuData,

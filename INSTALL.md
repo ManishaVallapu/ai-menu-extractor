@@ -60,11 +60,11 @@ cd ..
 
 You're back in the main project directory.
 
-### 5. Configure OpenAI API Key
+### 5. Configure Gemini API Key
 
 #### 5a. Get your Gemini API key
 
-1. Obtain a Gemini API key from Google Cloud or the provider you use for Gemini access.
+1. Obtain a Gemini API key from Google Cloud or your Gemini provider.
 2. Copy the key to use in the next step.
 
 #### 5b. Add to Backend
@@ -203,7 +203,7 @@ Error: Invalid API key
 ```
 
 **Solution:**
-1. Get new key from https://console.anthropic.com/apikeys
+1. Obtain or rotate your Gemini API key from Google Cloud or your provider
 2. Update `backend/.env`
 3. Restart backend (Ctrl+C, npm run dev)
 4. Retry upload
